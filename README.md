@@ -7,7 +7,8 @@ Logbook is the git-history part of Sawbuck. The tool is at [github.com/sawbuck-a
 **Git history is large. When coding agents do not inspect it, they can
 re-propose approaches a repository already rejected.**
 
-Logbook turns a repository's Git history into memory an agent can use: a
+Logbook turns a repository's Git history into something an agent can read
+before it edits: a
 deterministic recall layer (hotspots, reverted approaches, suppressions,
 assertion weakening, and bounded history queries) plus durable notes an agent
 writes down after it investigates why a change happened.
