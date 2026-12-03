@@ -39,7 +39,8 @@
   "_notes": [
     "This path releases the npm package @promptwheel/logbook (package.json's version, tag v{version}).",
     "Before the version's commit: add the version at the end of LEAN_TEMPLATE_RELEASES in bin/logbook.mjs (bump cannot: it is an addition, not a change). The test \"LEGACY_BLOCKS keeps every byte-exact literal\" fails without it, so the preflight stops there.",
-    "The MCP server (mcp/, @promptwheel/logbook-mcp, with mcp/server.json for the MCP registry) and the Claude Code plugin (plugin/, with .claude-plugin/marketplace.json) keep versions of their own and are not released by it: the server's registry entry goes by hand after npm serves it (gh workflow run publish-mcp.yml)."
+    "The MCP server (mcp/, @promptwheel/logbook-mcp, with mcp/server.json for the MCP registry) and the Claude Code plugin (plugin/, with .claude-plugin/marketplace.json) keep versions of their own and are not released by it: the server's registry entry goes by hand after npm serves it (gh workflow run publish-mcp.yml).",
+    "Sawbuck 0.2.13 sends the version's commit back (pins_changed), since mcp/package-lock.json's linked core entry moves with the version; handed to the Sawbuck session 2026-12-02. Until it changes, a release stops at the Sawbuck step."
   ],
   "sawbuck": "0.2.13",
   "versions": [
