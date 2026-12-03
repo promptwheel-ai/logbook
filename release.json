@@ -44,6 +44,7 @@
   "sawbuck": "0.2.13",
   "versions": [
     "package.json",
-    "plugin/skills/logbook/SKILL.md"
+    "plugin/skills/logbook/SKILL.md",
+    "mcp/package-lock.json"
   ]
 }
