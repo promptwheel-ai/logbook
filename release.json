@@ -10,9 +10,6 @@
     "npm deprecate @promptwheel/logbook@{version} \"released by mistake\" (a version on npm stays; this only warns)"
   ],
   "again": "gh run rerun \"$(gh run list -R promptwheel-ai/logbook --workflow publish.yml --branch v{version} --limit 1 --json databaseId -q '.[0].databaseId')\" --failed -R promptwheel-ai/logbook",
-  "owner_after_tag": [
-    "approve the staged {version} on npm (the workflow only stages): https://www.npmjs.com/package/@promptwheel/logbook"
-  ],
   "preflight": [
     {
       "what": "the tests",
