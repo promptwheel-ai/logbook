@@ -1,7 +1,7 @@
 {
   "name": "@promptwheel/logbook",
   "version": "0.11.1",
-  "description": "Turn Git history into memory AI coding agents can use: reverts not to retry, weakened tests, hot spots, and the suppression debt still live in HEAD.",
+  "description": "Sawbuck's memory: the Git history a coding agent should know before it changes a file: reverts not to retry, weakened tests, hot spots, the suppression debt still live in HEAD.",
   "type": "module",
   "bin": {
     "logbook": "bin/logbook.mjs"
