@@ -53,6 +53,10 @@ npx - npm prefers the same-name local package and shadows the registry.
 Changes are caused by evidence, not comment velocity. Blockers ship
 immediately; noncritical fixes batch; features remain demand-gated.
 
+A blocker is a wrong result, a crash, a failed install or lost data. It
+ships in the next release and still passes every release-gate step; if a
+step fails, stop and tell me.
+
 ## Release gate
 
 Root + mcp tests green → fresh self-run 0 suppressions → stale-ledger
