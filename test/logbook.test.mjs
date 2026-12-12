@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
 
 import {
-  SUPPRESS_PAT, COMMENT_DIRECTIVE, IDIOMS, idiomFor, kindIsTestSkip,
+  SUPPRESS_PAT, COMMENT_DIRECTIVE, IDIOMS, idiomFor, kindIsTestSkip, REVERT_PAT,
   classifyFile, parseArgs, COMMANDS, commandFor, flagMisuse, collectEvents, diffScan, hotspots, analyze,
   renderLogbookMd,
   loadEvents, kindAllowedInFile, historyInventory,
@@ -831,6 +831,68 @@ test("notable events surface security reverts and big assertion drops", () => {
   assert.match(lb, /## Notable events/);
   assert.match(lb, /security-revert.*CVE-2024-9999/);
   assert.match(lb, /-9 asserts.*clean up test harness/);
+});
+
+test("a revert is a subject that says so, not one that holds the word", () => {
+  const bullet = String.fromCodePoint(0x2022);
+  const facepalm = String.fromCodePoint(0x1F926, 0x1F3FB);
+  const reverts = [
+    'Revert "feat: x"', "revert: hold the change back", "chore(revert): reserve the gutter",
+    "[Rollback] Use checkpoint count", "Rolled back b38dd75", "Backed out changeset aa751e9fd7ef",
+    "Undid previous blooper.", "undo", "fix: revert ioredis to 5.8.2", "[s3] revert skip deletion error",
+    "DBZ-2913 Revert Align binlog client", "#2422 revert to chrome", ":sparkles: Revert some memoizes",
+    `${facepalm} reverted #2300 (#2314)`, `${bullet} Reverted change because it broke`,
+    "Partially revert 8ce68447", "Automated rollback of commit 17e06c108dc8a3f43ea0f909999d74d7166f9733.",
+    "http readme: reverted unintentional whitespace", 'Fixed #36572 -- Revert "Fixed #36546"',
+    "0.42.6 - Revert 0.42.5, due to build pass", "Fix #478 by reverting #473.",
+    "update 1.3.0.md (reverted from commit 59fb5cc1b49f)",
+  ];
+  const mentions = [
+    "undo: the last edit is kept in a journal", "stage-undo: each call gets a page",
+    "test: cover refundOrder error paths",
+    "docs: list the undocumented flags", "Implement scrollback_fill_enlarged_window",
+    "Test we get back out the data we put in.", "Add undo/redo.", "fix rollback bug",
+    "docs: explain the rollback plan", "patch 8.2.4166: undo synced when switching buffer",
+    "feat(act): action journal, backups, and undo core", "the page forgets a change the person reverted",
+    "Use revert() instead of throw", 'Reapply "feat: x" (#1139)',
+  ];
+  for (const subject of reverts) assert.ok(REVERT_PAT.test(subject), `a revert: ${subject}`);
+  for (const subject of mentions) assert.ok(!REVERT_PAT.test(subject), `not a revert: ${subject}`);
+});
+
+test("the revert pattern stays linear on a hostile subject", () => {
+  // A subject is repository-controlled. Each shape here took 10 to 60 seconds
+  // against a draft whose label loops were unbounded.
+  const grin = String.fromCodePoint(0x1F600);
+  const hostile = [
+    grin.repeat(50000) + "x", "[a] ".repeat(20000) + " ".repeat(50000) + "x",
+    "- ".repeat(100000) + "q", "ABC-1: ".repeat(30000) + "zzz", "a:" + " ".repeat(300000) + "x",
+    ("revert" + " ".repeat(50)).repeat(20000), "AB-1:".repeat(5000) + "!",
+  ];
+  const started = process.hrtime.bigint();
+  for (const subject of hostile) REVERT_PAT.test(subject);
+  const ms = Number(process.hrtime.bigint() - started) / 1e6;
+  assert.ok(ms < 2000, `hostile subjects matched in ${ms.toFixed(0)} ms`);
+});
+
+test("only commits that say they revert reach the do-not-retry list", () => {
+  const d = mkdtempSync(join(tmpdir(), "logbook-revert-"));
+  const g = (args) => execFileSync("git", ["-C", d, ...args], { env: { ...process.env,
+    GIT_AUTHOR_NAME: "H", GIT_AUTHOR_EMAIL: "h@x.io", GIT_COMMITTER_NAME: "H",
+    GIT_COMMITTER_EMAIL: "h@x.io" } });
+  g(["init", "-q"]);
+  const said = ['Revert "add the cache"', "DBZ-1 Revert the journal", "Rolled back the queue"];
+  const held = ["add the cache", "undo: the last edit is kept in a journal",
+    "test: cover refundOrder error paths", "docs: list the undocumented flags"];
+  [...held, ...said].forEach((subject, i) => {
+    writeFileSync(join(d, "a.js"), `${i}\n`);
+    g(["add", "-A"]); g(["commit", "-q", "-m", subject]);
+  });
+  const events = execFileSync(process.execPath, [CLI, d, "--json"], { encoding: "utf8" })
+    .trim().split("\n").map((line) => JSON.parse(line));
+  assert.deepEqual(events.filter((e) => e.revert).map((e) => e.subject).sort(), [...said].sort());
+  execFileSync(process.execPath, [CLI, d, "-q"], { encoding: "utf8" });
+  assert.match(readFileSync(join(d, "LOGBOOK.md"), "utf8"), /## Do-not-retry: reverts \/ rollbacks \(3\)/);
 });
 
 test("per-file history keys reverts/suppressions to hotspot files", () => {

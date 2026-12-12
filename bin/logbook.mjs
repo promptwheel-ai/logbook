@@ -159,7 +159,10 @@ export const GEN_PAT =
 // (8: skip diff lines longer than MAX_SCAN_LINE - a suppression or assertion never
 //     lives on a multi-megabyte minified/generated/blob line, and scanning one is the
 //     mega-repo analyze ceiling: a single 24 MB line hung the SUPPRESS_PAT matchAll)
-export const EXTRACTOR_VERSION = 9;
+// (9: C/C++ suppression idioms - NOLINT, cppcheck-suppress, coverity)
+// (10: a revert is a subject that says so - REVERT_SHAPES - not any subject that
+//      contains revert/rollback/undo/back out)
+export const EXTRACTOR_VERSION = 10;
 // Default commit window (-n/--max). The ledger cache is only trusted at this
 // cap (or when it reaches a root commit), so the two sites must agree.
 export const DEFAULT_MAX = 20000;
@@ -190,7 +193,35 @@ export const ASSERT_PAT = /assert|expect\(|\.toBe|\.toEqual|t\.Error|t\.Fatal/;
 // Assertion strength (for downgrade detection): exact/behavioral vs existence/truthy.
 export const STRONG_ASSERT_PAT = /\.toStrictEqual\(|\.toEqual\(|\.toBe\(|\.toMatchObject\(|\.toThrow\([^)]|assertEqual\(|assertIs\(|assertRaises\([^)]/;
 export const WEAK_ASSERT_PAT = /\.toBeTruthy\(|\.toBeFalsy\(|\.toBeDefined\(|\.toBeUndefined\(|not\.toThrow\(\)|\.toHaveBeenCalled\(\)|assertTrue\(|assertIsNotNone\(/;
-export const REVERT_PAT = /revert|rollback|undo|back out/i;
+// A commit is a revert when its subject SAYS the commit reverts something, not
+// when it merely holds the word: "undo: the last edit is journaled" names a feature
+// and "refundOrder" only contains the letters. One pattern, six shapes:
+//   git       Revert "..."                       git's own subject
+//   type      revert: ... / chore(revert): ...   conventional-commit type or scope
+//   tag       [Rollback] ...
+//   lead      a revert verb leads the subject, after labels ([tag], a bullet, a
+//             ticket id, a gitmoji) and at most one `type(scope):` prefix
+//   afterSep  revert / back out leads right after a free-text label ("Area: ", " - ");
+//             undo and rollback are left out here, where they are usually nouns
+//   ref       the verb names what it reverts: "reverts #123", "rollback of commit 1a2b3c4"
+// The subject is repository-controlled, so every loop is bounded and each run of
+// whitespace has exactly one quantifier that can take it: matching stays linear
+// on a hostile subject. Any change here is a precision change: bump EXTRACTOR_VERSION.
+const REVERT_FAMILY = String.raw`(?:revert(?:s|ed|ing)?|back(?:s|ed|ing)?[ -]?out)`;
+const REVERT_VERB = String.raw`(?:revert(?:s|ed|ing)?|roll(?:s|ed|ing)?[ -]?back|back(?:s|ed|ing)?[ -]?out|undo(?:es|ing)?|undid)`;
+const REVERT_QUALIFIER = String.raw`(?:(?:partial(?:ly)?|full(?:y)?|complete(?:ly)?|manual(?:ly)?|temporar(?:y|ily)|automated|automatic(?:ally)?|auto|minor|quick|clean|hot|emergency)\s+)?`;
+const SUBJECT_LABELS = String.raw`(?:(?:\[[^\]]{1,60}\]|[-*\u2022](?=\s)|[A-Z][A-Z0-9]{1,9}-\d+|#\d+|:[a-z0-9_+-]{2,30}:|[\p{Extended_Pictographic}\p{Emoji_Modifier}\uFE0F\u200D])\s*){0,12}`;
+const SUBJECT_TYPE = String.raw`(?:[\w./-]{1,40}(?:\([^)]{0,60}\))?!?:\s*)?`;
+const REVERT_VERB_END = String.raw`(?=[\s"'\x60#(\[.,;!]|$)`;
+const REVERT_SHAPES = {
+  git: String.raw`^revert\s+"`,
+  type: String.raw`^\s*` + SUBJECT_LABELS + String.raw`(?:revert(?:\([^)]{0,60}\))?!?:|[\w./-]{1,40}\(revert\)!?:)`,
+  tag: String.raw`^\s*\[(?:revert|roll[ -]?back|back[ -]?out)\]`,
+  lead: String.raw`^\s*` + SUBJECT_LABELS + SUBJECT_TYPE + SUBJECT_LABELS + REVERT_QUALIFIER + REVERT_VERB + REVERT_VERB_END,
+  afterSep: String.raw`^[^:]{1,60}(?::|\s--?)(?=\s)\s*` + SUBJECT_LABELS + REVERT_QUALIFIER + REVERT_FAMILY + REVERT_VERB_END,
+  ref: String.raw`\b` + REVERT_VERB + String.raw`\s+(?:of\s+|from\s+)?(?:commit\s+|change\s+|pr\s+|pull request\s+|cl\s+)?(?:#\d+|[0-9a-f]{7,40}\b)`,
+};
+export const REVERT_PAT = new RegExp(Object.values(REVERT_SHAPES).join("|"), "iu");
 export const FIX_PAT = /\bfix|resolve|repair|bug\b/i;
 
 // ---------- suppression idioms: the ONE table ----------

@@ -134,6 +134,10 @@ history-dense tasks; not universally better. Details and limits are in
   misconduct.
 - Detection is deterministic regex over commit subjects and diffs. It misses
   history erased by squash/rebase and anything never committed.
+- A commit counts as a revert when its subject says so: git's `Revert "..."`,
+  a `revert:` type, a subject that leads with a revert verb, or a verb that
+  names the commit it reverts. A revert told in other words is missed. See
+  [revert detection](docs/revert-detection.md).
 - Shallow clones starve historical analysis; fetch the missing history before
   treating absence as evidence.
 - Code maps explain where code is. Logbook focuses on what happened over time.
