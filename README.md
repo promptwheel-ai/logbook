@@ -123,8 +123,19 @@ agents without history re-proposed already-tried or already-finished work in
 4 of 6 repos and 0 of 6 with `LOGBOOK.md` in context, at about 4.7k extra plan
 tokens. A later sealed held-out screen on ten new tasks found no advantage over
 a strong raw-Git instruction, and traced the gap to retrieval rather than the
-index. The calibrated claim is: valuable on sufficiently difficult,
-history-dense tasks; not universally better. Details and limits are in
+index.
+
+Retrieval was then fixed (the bounded `context` pages), and a second sealed
+screen in December 2026 tested it on eight fresh tasks. The fix works: every
+agent using Logbook as shipped got the commit that mattered (12 of 12 runs; it
+was 0 of 10 before). But its plans were no safer than those of an agent given
+one paragraph telling it to look at Git: 11 of 12 safe plans each. Showing the
+history with the prompt saved effort (4.4 tool calls a task against 7.3).
+
+The calibrated claim is: Logbook delivers the relevant history and saves the
+agent work. It has not been shown to produce better plans than a strong raw-Git
+instruction. The suppression and weakened-test ledger has not been tested this
+way. Details and limits are in [push-holdout.md](docs/push-holdout.md),
 [wrong-work-benchmark.md](docs/wrong-work-benchmark.md) and
 [does-it-change-agent-behavior.md](docs/does-it-change-agent-behavior.md).
 
