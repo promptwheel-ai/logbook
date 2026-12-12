@@ -48,9 +48,9 @@ pre-registered criteria; a cross-vendor re-grade is planned. A full run
 was repeated end-to-end once: 27 of 28 arm-level scores reproduced; the
 one change was an improvement caused by a digest-ordering fix.
 
-## Evidence status (updated 2026-07-13)
+## Evidence status (updated 2026-12-12)
 
-Read this experiment together with two later, stronger tests. A three-arm
+Read this experiment together with three later, stronger tests. A three-arm
 pilot on history-dense tasks favored the artifact (Logbook 7/12
 primary-success plans vs 3/12 for raw-git archaeology and 4/12 for a
 model-written memo, with zero wrong-work plans). A better-designed
@@ -60,7 +60,14 @@ planning tasks - and traced the gap to retrieval, not the index: the
 ledgers contained every sealed lineage item, but task-facing queries
 delivered none of them before agents fell back to raw git.
 
-The calibrated claim across all evidence: valuable on sufficiently
-difficult, history-dense tasks; not universally better. Retrieval now has
-bounded context pages, but that path has not yet been re-tested on a fresh
-held-out sample. No behavioral claim here is upgraded until that test exists.
+Retrieval then got bounded context pages, and that path was re-tested in
+December 2026 on eight fresh sealed tasks ([push-holdout.md](push-holdout.md)).
+The retrieval fix held: an agent using Logbook as shipped got a labeled commit
+in 12 of 12 runs. The plans were no safer than under a strong raw-git
+instruction (11 of 12 safe plans each), and that stayed true when the right
+commits were picked by the answer key.
+
+The calibrated claim across all evidence: Logbook delivers the relevant
+history and saves the agent work. It has not been shown to produce better
+plans than a strong raw-git instruction, and the six-task result above does
+not carry over to a held-out sample. No behavioral claim here is upgraded.
