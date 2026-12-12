@@ -158,6 +158,14 @@ logbook annotate SHA "WHY" [optional evidence] [--by WHO]
 
 ## Upgrading
 
+0.11.3 counts a commit as a revert only when its subject says so: git's `Revert "..."`,
+a `revert:` type, a leading revert verb, or a verb that names the commit it reverts.
+Before it, any subject that held `revert`, `rollback`, `undo` or `back out` counted, so
+a feature named undo landed on the do-not-retry list. The first run after the upgrade
+rebuilds the ledger. The `revert` flags and the do-not-retry list can lose entries, and
+can gain ones the old pattern missed ("Rolled back", "Backed out"). Nothing to change on
+your side. See [revert detection](docs/revert-detection.md).
+
 0.11.1 reads the same history under your own git settings. Before it, colour forced on
 (`color.ui=always`) changed what was read, a file name with a byte above 127 came back
 quoted and escaped, and `log.showSignature` on a signed history started gpg three times
