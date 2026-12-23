@@ -14,7 +14,11 @@ jobs:
         include:
           - os: ubuntu-latest
             node: 18
-    runs-on: ${{ matrix.os }}
+    # macOS runs on Blacksmith's Mac (the owner, 2026-12-23): from 2026-12-22 GitHub's free Macs often gave the
+    # promptwheel-ai organization's Mac jobs no runner, cancelling them after 15 minutes unrun, and this check is
+    # required on master. Its name stays test (macos-latest, 20). Linux and Windows stay on GitHub's free machines.
+    runs-on: ${{ matrix.os == 'macos-latest' && 'blacksmith-6vcpu-macos-latest' || matrix.os }}
+    timeout-minutes: 10   # 30 seconds to 2.5 minutes on every system; Blacksmith bills by the minute
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
